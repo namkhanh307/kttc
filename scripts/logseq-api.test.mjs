@@ -260,6 +260,37 @@ test('ensurePage skips existing page unless replace is true, and replaces blocks
   assert.equal(methods[5].args[1], 'Mới');
 });
 
+test('ensurePage populates virtual stub page (linked elsewhere, no file/blocks) without requiring replace', async () => {
+  const methods = [];
+  const fakeFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    methods.push(body);
+    switch (body.method) {
+      case 'logseq.App.getCurrentGraph':
+        return { ok: true, status: 200, json: async () => ({ name: 'KTTC' }) };
+      case 'logseq.Editor.getPage':
+        return { ok: true, status: 200, json: async () => ({ originalName: 'Lạm phát' }) };
+      case 'logseq.Editor.getPageBlocksTree':
+        return { ok: true, status: 200, json: async () => [] };
+      case 'logseq.Editor.appendBlockInPage':
+        return { ok: true, status: 200, json: async () => ({ uuid: 'new-1' }) };
+      default:
+        throw new Error(`Unexpected method: ${body.method}`);
+    }
+  };
+
+  const client = createLogseqClient({
+    apiUrl: 'http://127.0.0.1:12315',
+    token: 'top-secret-token',
+    fetchImpl: fakeFetch,
+  });
+
+  const res = await client.ensurePage('Lạm phát', 'type:: concept\n\n- Nội dung mới');
+  assert.equal(res.action, 'created');
+  assert.equal(methods[3].args[1], 'type:: concept');
+  assert.equal(methods[4].args[1], 'Nội dung mới');
+});
+
 test('API error messages for 401 and connection refused never leak the token', async () => {
   const secret = 'super-secret-do-not-leak-999';
 

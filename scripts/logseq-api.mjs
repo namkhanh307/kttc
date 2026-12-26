@@ -199,10 +199,6 @@ export function createLogseqClient({
     const { properties, blocks } = parseOutlinerMarkdown(markdown);
     const existing = await call('logseq.Editor.getPage', [pageName]);
 
-    if (existing && !replace) {
-      return { action: 'skipped', pageName };
-    }
-
     if (!existing) {
       await call('logseq.Editor.createPage', [
         pageName,
@@ -214,6 +210,12 @@ export function createLogseqClient({
     }
 
     const oldBlocks = (await call('logseq.Editor.getPageBlocksTree', [pageName])) ?? [];
+    const hasContent = oldBlocks.some((b) => (b?.content || '').trim().length > 0);
+
+    if (hasContent && !replace) {
+      return { action: 'skipped', pageName };
+    }
+
     for (const oldBlock of oldBlocks) {
       if (oldBlock?.uuid) {
         await call('logseq.Editor.removeBlock', [oldBlock.uuid]);
@@ -227,7 +229,11 @@ export function createLogseqClient({
       ]);
     }
     await insertBlocksToPage(pageName, blocks);
-    return { action: 'replaced', pageName, blockCount: blocks.length };
+    return {
+      action: hasContent ? 'replaced' : 'created',
+      pageName,
+      blockCount: blocks.length,
+    };
   }
 
   async function appendBlocks(pageName, markdownOrContent) {
