@@ -1,5 +1,4 @@
 type:: moc
-alias:: Phase 4, Giai đoạn 4
 context:: VN, Global
 
 - Thuộc [[KTTC - Bản đồ tri thức]] — **Chủ động tạo dòng tiền:** Tạo ra giá trị thực và dòng tiền gốc mạnh nhất thông qua kinh doanh.

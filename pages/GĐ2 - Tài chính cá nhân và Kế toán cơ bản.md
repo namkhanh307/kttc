@@ -1,5 +1,4 @@
 type:: moc
-alias:: Phase 2, Giai đoạn 2
 context:: VN, Global
 
 - Thuộc [[KTTC - Bản đồ tri thức]] — **Quản lý dòng tiền:** Đọc và kiểm soát "ngôn ngữ của tiền" ở quy mô cá nhân và doanh nghiệp.

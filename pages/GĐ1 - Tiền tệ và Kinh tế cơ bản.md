@@ -1,5 +1,4 @@
 type:: moc
-alias:: Phase 1, Giai đoạn 1
 context:: VN, Global
 
 - Thuộc [[KTTC - Bản đồ tri thức]] — **Nền móng:** Hiểu luật chơi của hệ thống tiền tệ và nền kinh tế trước khi đầu tư hay kinh doanh.
@@ -12,6 +11,6 @@ context:: VN, Global
 	- Sách: *Tiền tệ lên ngôi* — Niall Ferguson
 	- Sách: *Kinh tế học hài hước* — Steven D. Levitt
 - ## 🔎 Thực hành gắn với tin tức thực tế
-	- Khi đọc tin về NHNN/Fed điều chỉnh [[Lãi suất]], giá [[Vàng]] hay [[Tỷ giá]] USD/VND biến động -> ghi phân tích tại [[Phân tích Tin tức Thực tế]].
+	- Khi đọc tin về NHNN/Fed điều chỉnh lãi suất, giá vàng hay tỷ giá USD/VND biến động -> ghi phân tích tại [[Phân tích Tin tức Thực tế]].
 - ## 📊 Khái niệm đã tạo trong Giai đoạn 1
 	- {{query (and (page-property :type "concept") (page-property :phase "GĐ1 - Tiền tệ và Kinh tế cơ bản"))}}

@@ -286,11 +286,11 @@
 
  ;; Graph view configuration.
  ;; Example usage:
- ;; :graph/settings
- ;; {:orphan-pages?   true   ; Default value: true
- ;;  :builtin-pages?  false  ; Default value: false
- ;;  :excluded-pages? false  ; Default value: false
- ;;  :journal?        false} ; Default value: false
+ :graph/settings
+ {:orphan-pages?   true   ; Default value: true
+  :builtin-pages?  false  ; Default value: false
+  :excluded-pages? false  ; Default value: false
+  :journal?        false} ; Default value: false
 
  ;; Graph view configuration.
  ;; Example usage:
@@ -319,7 +319,7 @@
 
  ;; Create a page for all properties.
  ;; Default value: true
- :property-pages/enabled? true
+ :property-pages/enabled? false
 
  ;; Properties to exclude from having property pages
  ;; Example usage:

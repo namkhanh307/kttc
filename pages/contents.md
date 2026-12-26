@@ -1,5 +1,5 @@
 type:: guide
-alias:: Mục lục
+exclude-from-graph-view:: true
 
 - ## 🧭 Điều hướng KTTC
 	- [[KTTC - Bản đồ tri thức]]

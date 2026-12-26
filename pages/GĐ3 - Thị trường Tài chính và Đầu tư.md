@@ -1,5 +1,4 @@
 type:: moc
-alias:: Phase 3, Giai đoạn 3
 context:: VN, Global
 
 - Thuộc [[KTTC - Bản đồ tri thức]] — **Để tiền đẻ ra tiền:** Hiểu cách dòng vốn luân chuyển giữa nhà đầu tư và doanh nghiệp/chính phủ.

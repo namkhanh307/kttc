@@ -28,11 +28,12 @@
 ## 3. Quy ước Đặt tên Trang (`[[Page Name]]`)
 
 1. **Tên phẳng bằng tiếng Việt:** Không dùng namespace phân cấp sâu kiểu `KTTC/GD1/Vi-mo/Lam-phat`. Đặt trực tiếp `[[Lạm phát]]`, `[[Lãi suất]]`, `[[Bảng cân đối kế toán]]` để dễ liên kết đa chiều giữa nhiều giai đoạn.
-2. **Thuật ngữ tiếng Anh & viết tắt đặt vào `alias::`:**
+2. **Thuật ngữ tiếng Anh & viết tắt đặt vào `alias::` (chỉ áp dụng cho `concept`):**
    - Ví dụ trang `[[Lạm phát]]` có `alias:: Inflation, CPI`.
-   - Ví dụ trang `[[Kinh tế học Đơn vị]]` có `alias:: Unit Economics`.
    - Ví dụ trang `[[Chi phí thu hút khách hàng]]` có `alias:: CAC, Customer Acquisition Cost`.
    - Nhờ `alias::`, gõ `[[Inflation]]` hay `[[Lạm phát]]` đều trỏ về cùng 1 nút tri thức.
+   - *Lưu ý giữ Graph sạch:* Không gắn `alias::` trang trí cho các trang khung (`moc`, `hub`, `guide`), vì Logseq vẽ mỗi alias thành 1 nút nhỏ trên Graph View.
+   - Các trang tiện ích (`Contents`, `Templates`, `KTTC - Quy ước Graph`) gắn thêm `exclude-from-graph-view:: true` để Graph View chỉ hiển thị tri thức thật.
 3. **Ngoại lệ tên riêng & chuẩn quốc tế:** Giữ nguyên tên tác phẩm/thuật ngữ quá quen thuộc nếu dịch ra bị gượng (vd: `[[Business Model Canvas]]`, `[[How The Economic Machine Works]]`), hoặc để tên tiếng Việt có sẵn trong `lo-trinh.md` và gắn tên gốc vào `alias::`.
 4. **Quy tắc đặt tên cho Case tin tức & Nhật ký thực hành:**
    - Tin tức thực tế: `Tin tức - YYYY-MM-DD - <Tiêu đề ngắn>` (vd: `[[Tin tức - 2026-12-26 - Fed giữ nguyên lãi suất và áp lực tỷ giá VND]]`).
@@ -56,9 +57,11 @@
    status:: learning
    context:: VN, Global
    ```
-3. **Liên kết chéo có chủ đích:**
-   - Mỗi khái niệm nên liên kết tối thiểu tới `phase::`, `domain::` và 2–5 khái niệm liên quan trực tiếp bằng `[[...]]`.
+3. **Liên kết chéo có chủ đích & Tránh tạo nút rác:**
+   - Trong các trang Hub và Thư viện Tài liệu, danh sách khái niệm/sách **chưa học** ghi dưới dạng văn bản thường; chỉ bọc `[[...]]` khi bắt đầu học/đọc để Graph View không bị nhiễu bởi hàng chục nút ảo rỗng.
+   - Mỗi khái niệm đã học nên liên kết tối thiểu tới `phase::`, `domain::` và 2–5 khái niệm liên quan trực tiếp bằng `[[...]]`.
    - Khi nhắc đến mối quan hệ nhân quả, thể hiện rõ chiều tác động (vd: `[[Ngân hàng Trung ương]] tăng [[Lãi suất]] -> giảm [[Cung tiền]] -> hạ nhiệt [[Lạm phát]]`).
+   - **Cấm dùng `#` viết liền chữ/số trong văn bản thường** (vd: viết `Nguyên tắc số 1` thay vì `#1`, viết `` `#card` `` trong tiêu đề thay vì `(#card)`), vì Logseq parse mọi `#xyz` thành tag/trang mới. Trong `Templates` và `Guide`, luôn bọc các ví dụ `[[...]]` trong dấu `` ` ``.
 4. **Định dạng ngày tháng:** Luôn dùng chuẩn ISO `YYYY-MM-DD` cho property `date::` để dễ sắp xếp trong truy vấn Datalog.
 
 ---

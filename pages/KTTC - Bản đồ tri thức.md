@@ -1,5 +1,4 @@
 type:: moc
-alias:: KTTC Home, Bản đồ tri thức KTTC
 context:: VN, Global
 
 - Trung tâm điều hướng Second Brain **Tiền tệ – Kinh tế – Thị trường Tài chính – Kinh doanh** theo chế độ **Hybrid** (vừa học tương tác vừa lấp dần graph).
