@@ -19,5 +19,6 @@ context:: VN, Global
 - ## 📊 Tiến độ học tập trực tiếp
 	- ### 🔄 Đang học (`status:: learning`)
 		- {{query (and (page-property :type "concept") (page-property :status "learning"))}}
+		  query-table:: false
 	- ### ✅ Đã nắm vững (`status:: mastered`)
 		- {{query (and (page-property :type "concept") (page-property :status "mastered"))}}
