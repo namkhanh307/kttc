@@ -11,6 +11,7 @@
   - Toàn bộ khung điều hướng (Dashboard, 4 MOC giai đoạn, 11 Chủ đề trụ cột, Thư viện Tài liệu, Không gian Thực hành) được dựng sẵn để thấy bức tranh lớn trên Graph View.
   - Các trang **Khái niệm nguyên tử (`type:: concept`)** **không** tạo sẵn thành trang rỗng hàng loạt; chỉ tạo khi bắt đầu học tương tác từng chủ đề.
 - **Góc nhìn thực chiến song song:** Mọi khái niệm, ví dụ và case study ưu tiên đặt song song bối cảnh **Việt Nam** (NHNN, lãi suất điều hành, VND/USD, VN-Index, tài chính cá nhân & doanh nghiệp tại VN) và **Quốc tế** (Fed, USD, trái phiếu Mỹ, S&P 500, lịch sử tài chính toàn cầu).
+- **Tư duy từ gốc (First Principles):** Mọi giải thích, ghi chú và thẻ `#card` đều đi từ *vấn đề gốc (vì sao tồn tại?)* -> *cơ chế nhân quả nền tảng* -> *ví dụ thực tế & thuật ngữ*, tránh học vẹt định nghĩa hay chấp nhận kết luận không rõ nguyên nhân.
 
 ---
 
