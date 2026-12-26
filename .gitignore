@@ -1,0 +1,14 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Logseq transient & backup files
+logseq/.recycle/
+logseq/bak/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
