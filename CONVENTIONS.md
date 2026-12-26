@@ -138,3 +138,4 @@
 - **Graph Guard bắt buộc:** Mọi thao tác ghi chỉ được phép thực thi khi Logseq Desktop đang mở đúng graph `KTTC`.
 - **Bảo mật tuyệt đối `.env`:** Không bao giờ in `LOGSEQ_API_TOKEN`, không lưu token vào `pages/`, `docs/`, `scripts/`, bộ nhớ dài hạn hay Git commit.
 - **Cập nhật quy tắc có kiểm soát:** Nếu muốn thay đổi quy ước property, cấu trúc tầng hay template, cập nhật `CONVENTIONS.md` (và tóm tắt tại `[[KTTC - Quy ước Graph]]`) trước khi áp dụng cho các trang mới.
+- **Ẩn file kỹ thuật khỏi Logseq:** Mọi file/thư mục `.md` không thuộc kho tri thức (như `/docs`, `/scripts`, `/AGENTS.md`, `/CONVENTIONS.md`, `/lo-trinh.md`, `/README.md`) phải được khai báo trong `:hidden` của `logseq/config.edn` để Logseq không quét vào graph.
