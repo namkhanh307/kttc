@@ -258,6 +258,249 @@ export function createLogseqClient({
   };
 }
 
+const PHASE_ORDER = [
+  'GĐ1 - Tiền tệ và Kinh tế cơ bản',
+  'GĐ2 - Tài chính cá nhân và Kế toán cơ bản',
+  'GĐ3 - Thị trường Tài chính và Đầu tư',
+  'GĐ4 - Kinh doanh và Tạo ra giá trị',
+];
+
+const HUB_ORDER = [
+  'Tiền tệ và Hệ thống Tiền tệ',
+  'Kinh tế Vi mô',
+  'Kinh tế Vĩ mô',
+  'Tài chính Cá nhân',
+  'Kế toán và Đọc Báo cáo Tài chính',
+  'Các loại Tài sản Đầu tư',
+  'Cơ chế Thị trường Tài chính',
+  'Phân tích Đầu tư',
+  'Mô hình Kinh doanh',
+  'Marketing và Bán hàng',
+  'Kinh tế học Đơn vị',
+];
+
+function stripWikiLink(value) {
+  if (!value) return '';
+  const match = value.match(/\[\[([^\]]+)\]\]/);
+  return (match ? match[1] : value).trim();
+}
+
+function cleanPendingConceptName(text) {
+  return text
+    .replace(/\*\([^)]*\)\*/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .trim();
+}
+
+function sortByOrder(items, orderList, getKey) {
+  return [...items].sort((a, b) => {
+    const ka = getKey(a);
+    const kb = getKey(b);
+    const ia = orderList.indexOf(ka);
+    const ib = orderList.indexOf(kb);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return ka.localeCompare(kb, 'vi');
+  });
+}
+
+export function summarizeProgress(pagesDir) {
+  const files = fs.existsSync(pagesDir)
+    ? fs.readdirSync(pagesDir).filter((f) => f.endsWith('.md'))
+    : [];
+
+  const conceptPages = [];
+  const hubPages = [];
+  const sourcePages = [];
+  let libraryBlocks = [];
+  let newsCases = 0;
+  let practiceLogs = 0;
+
+  for (const file of files) {
+    const pageName = file.replace(/\.md$/, '');
+    const raw = fs.readFileSync(path.join(pagesDir, file), 'utf8');
+    const parsed = parseOutlinerMarkdown(raw);
+    const type = parsed.properties.type || '';
+
+    if (type === 'concept') {
+      conceptPages.push({
+        name: pageName,
+        phase: stripWikiLink(parsed.properties.phase),
+        domain: stripWikiLink(parsed.properties.domain),
+        status: (parsed.properties.status || 'seed').toLowerCase(),
+      });
+    } else if (type === 'hub' && parsed.properties.phase) {
+      hubPages.push({
+        name: pageName,
+        phase: stripWikiLink(parsed.properties.phase),
+        blocks: parsed.blocks,
+      });
+    } else if (type === 'source') {
+      sourcePages.push({
+        name: pageName,
+        status: (parsed.properties.status || 'to-read').toLowerCase(),
+      });
+    } else if (type === 'news-case') {
+      newsCases += 1;
+    } else if (type === 'practice-log') {
+      practiceLogs += 1;
+    }
+
+    if (pageName === 'Thư viện Tài liệu KTTC') {
+      libraryBlocks = parsed.blocks;
+    }
+  }
+
+  const conceptNameSet = new Set(conceptPages.map((c) => c.name.toLowerCase()));
+  const phases = {};
+  const ensurePhase = (phaseName) => {
+    const key = phaseName || 'Khác';
+    if (!phases[key]) {
+      phases[key] = { seed: 0, learning: 0, mastered: 0, pending: [] };
+    }
+    return phases[key];
+  };
+
+  for (const phaseName of PHASE_ORDER) {
+    ensurePhase(phaseName);
+  }
+
+  const concepts = {
+    total: conceptPages.length,
+    seed: 0,
+    learning: 0,
+    mastered: 0,
+    inProgress: [],
+    masteredList: [],
+  };
+
+  for (const c of conceptPages) {
+    const bucket = ensurePhase(c.phase);
+    if (c.status === 'mastered') {
+      concepts.mastered += 1;
+      concepts.masteredList.push(c.name);
+      bucket.mastered += 1;
+    } else if (c.status === 'learning') {
+      concepts.learning += 1;
+      concepts.inProgress.push(c.name);
+      bucket.learning += 1;
+    } else {
+      concepts.seed += 1;
+      bucket.seed += 1;
+    }
+  }
+
+  const sortedHubs = sortByOrder(hubPages, HUB_ORDER, (h) => h.name);
+  let pendingTotal = 0;
+
+  for (const hub of sortedHubs) {
+    const bucket = ensurePhase(hub.phase);
+    const listBlock = hub.blocks.find((b) =>
+      /Danh sách khái niệm chờ học|Các khái niệm trọng tâm/i.test(b.content)
+    );
+    if (!listBlock) continue;
+
+    for (const child of listBlock.children || []) {
+      if (/\[\[[^\]]+\]\]/.test(child.content)) continue;
+      const name = cleanPendingConceptName(child.content);
+      if (!name || conceptNameSet.has(name.toLowerCase())) continue;
+      bucket.pending.push({ name, domain: hub.name });
+      pendingTotal += 1;
+    }
+  }
+
+  const sources = { toRead: 0, reading: 0, done: 0 };
+  for (const s of sourcePages) {
+    if (s.status === 'done') sources.done += 1;
+    else if (s.status === 'reading') sources.reading += 1;
+    else sources.toRead += 1;
+  }
+  for (const block of libraryBlocks) {
+    for (const child of block.children || []) {
+      if (/\[\[[^\]]+\]\]/.test(child.content)) continue;
+      if (/`to-read`/i.test(child.content)) {
+        sources.toRead += 1;
+      }
+    }
+  }
+
+  let nextRecommended = null;
+  const firstLearning = sortByOrder(
+    conceptPages.filter((c) => c.status === 'learning'),
+    PHASE_ORDER,
+    (c) => c.phase
+  )[0];
+
+  if (firstLearning) {
+    nextRecommended = {
+      action: 'continue',
+      concept: firstLearning.name,
+      phase: firstLearning.phase,
+      domain: firstLearning.domain,
+    };
+  } else {
+    for (const phaseName of PHASE_ORDER) {
+      const firstPending = phases[phaseName]?.pending[0];
+      if (firstPending) {
+        nextRecommended = {
+          action: 'start',
+          concept: firstPending.name,
+          phase: phaseName,
+          domain: firstPending.domain,
+        };
+        break;
+      }
+    }
+  }
+
+  return {
+    concepts,
+    pendingTotal,
+    phases,
+    sources,
+    newsCases,
+    practiceLogs,
+    nextRecommended,
+  };
+}
+
+export function formatProgressSummary(summary) {
+  const totalPlanned = summary.concepts.total + summary.pendingTotal;
+  const lines = [
+    '=== KTTC Progress ===',
+    `Khái niệm: ${summary.concepts.mastered} mastered | ${summary.concepts.learning} learning | ${summary.concepts.seed} seed | ${summary.pendingTotal} chờ học (tổng ${totalPlanned})`,
+    `Tài liệu: ${summary.sources.done} done | ${summary.sources.reading} reading | ${summary.sources.toRead} to-read`,
+    `Thực chiến: ${summary.newsCases} tin tức | ${summary.practiceLogs} nhật ký thực hành`,
+    '',
+    'Theo giai đoạn:',
+  ];
+
+  for (const phaseName of PHASE_ORDER) {
+    const p = summary.phases[phaseName];
+    if (!p) continue;
+    const shortName = phaseName.replace(/^GĐ(\d) - /, 'GĐ$1: ');
+    const nextHint = p.pending[0] ? ` | tiếp: ${p.pending[0].name}` : '';
+    lines.push(
+      `- ${shortName} -> ${p.mastered} mastered, ${p.learning} learning, ${p.pending.length} chờ học${nextHint}`
+    );
+  }
+
+  if (summary.concepts.inProgress.length > 0) {
+    lines.push(`Đang học: ${summary.concepts.inProgress.join(', ')}`);
+  }
+
+  if (summary.nextRecommended) {
+    const verb =
+      summary.nextRecommended.action === 'continue' ? 'Tiếp tục học' : 'Gợi ý học tiếp';
+    lines.push(
+      `${verb}: "${summary.nextRecommended.concept}" (${summary.nextRecommended.domain} · ${summary.nextRecommended.phase})`
+    );
+  }
+
+  return lines.join('\n');
+}
+
 function getFlagValue(args, flag) {
   const idx = args.indexOf(flag);
   if (idx === -1 || idx + 1 >= args.length) return null;
@@ -271,6 +514,7 @@ async function runCli(argv) {
       [
         'Usage: node scripts/logseq-api.mjs <command> [args]',
         '  ping',
+        '  progress [--json]',
         '  get-page "<Page Name>"',
         '  ensure-page "<Page Name>" --file <markdown-file> [--replace]',
         '  append-block "<Page Name>" (--file <markdown-file> | --content "<text>")',
@@ -281,6 +525,17 @@ async function runCli(argv) {
   }
 
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+  if (command === 'progress') {
+    const summary = summarizeProgress(path.join(repoRoot, 'pages'));
+    if (rest.includes('--json')) {
+      console.log(JSON.stringify(summary, null, 2));
+    } else {
+      console.log(formatProgressSummary(summary));
+    }
+    return;
+  }
+
   const env = loadEnvFromFile(path.join(repoRoot, '.env'));
   const client = createLogseqClient({
     apiUrl: env.LOGSEQ_API_URL || 'http://127.0.0.1:12315',

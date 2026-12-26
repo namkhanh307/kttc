@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   parseEnv,
   parseOutlinerMarkdown,
   createLogseqClient,
+  summarizeProgress,
+  formatProgressSummary,
 } from './logseq-api.mjs';
 
 test('parseEnv parses key-value pairs, strips quotes, and ignores comments', () => {
@@ -331,4 +336,132 @@ test('API error messages for 401 and connection refused never leak the token', a
       return true;
     }
   );
+});
+
+function createTempPagesDir(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kttc-progress-'));
+  for (const [name, content] of Object.entries(files)) {
+    fs.writeFileSync(path.join(dir, name), content, 'utf8');
+  }
+  return dir;
+}
+
+test('summarizeProgress counts concepts by status/phase, pending hub concepts, sources, and practice logs', () => {
+  const dir = createTempPagesDir({
+    'Tiền tệ và Hệ thống Tiền tệ.md': [
+      'type:: hub',
+      'phase:: [[GĐ1 - Tiền tệ và Kinh tế cơ bản]]',
+      '',
+      '- ## 🧩 Danh sách khái niệm chờ học *(bọc thành liên kết khi bắt đầu học)*',
+      '\t- [[Tiền tệ]] *(Money)*',
+      '\t- Lịch sử Tiền tệ *(History of Money)*',
+      '\t- Bản vị Vàng *(Gold Standard)*',
+    ].join('\n'),
+    'Tiền tệ.md': [
+      'type:: concept',
+      'phase:: [[GĐ1 - Tiền tệ và Kinh tế cơ bản]]',
+      'domain:: [[Tiền tệ và Hệ thống Tiền tệ]]',
+      'status:: learning',
+      '',
+      '- ## Định nghĩa 1 câu',
+    ].join('\n'),
+    'Lạm phát.md': [
+      'type:: concept',
+      'phase:: [[GĐ1 - Tiền tệ và Kinh tế cơ bản]]',
+      'domain:: [[Kinh tế Vĩ mô]]',
+      'status:: mastered',
+      '',
+      '- ## Định nghĩa 1 câu',
+    ].join('\n'),
+    'Thư viện Tài liệu KTTC.md': [
+      'type:: moc',
+      '',
+      '- ## GĐ1 — [[GĐ1 - Tiền tệ và Kinh tế cơ bản]]',
+      '\t- 🎬 *How The Economic Machine Works* — Ray Dalio · `to-read`',
+      '\t- 📕 [[Tiền tệ lên ngôi]] — Niall Ferguson · `reading`',
+    ].join('\n'),
+    'Tiền tệ lên ngôi.md': [
+      'type:: source',
+      'phase:: [[GĐ1 - Tiền tệ và Kinh tế cơ bản]]',
+      'status:: reading',
+      '',
+      '- Ghi chú',
+    ].join('\n'),
+    'Tin tức - 2026-12-26 - Fed giữ lãi suất.md': [
+      'type:: news-case',
+      'date:: 2026-12-26',
+      '',
+      '- Sự kiện',
+    ].join('\n'),
+    'Thực hành - 2026-12-26 - Thu chi.md': [
+      'type:: practice-log',
+      'date:: 2026-12-26',
+      '',
+      '- Hành động',
+    ].join('\n'),
+  });
+
+  try {
+    const summary = summarizeProgress(dir);
+    assert.deepEqual(summary.concepts, {
+      total: 2,
+      seed: 0,
+      learning: 1,
+      mastered: 1,
+      inProgress: ['Tiền tệ'],
+      masteredList: ['Lạm phát'],
+    });
+    assert.equal(summary.pendingTotal, 2);
+    assert.equal(summary.phases['GĐ1 - Tiền tệ và Kinh tế cơ bản'].pending.length, 2);
+    assert.deepEqual(
+      summary.phases['GĐ1 - Tiền tệ và Kinh tế cơ bản'].pending.map((item) => item.name),
+      ['Lịch sử Tiền tệ', 'Bản vị Vàng']
+    );
+    assert.deepEqual(summary.sources, { toRead: 1, reading: 1, done: 0 });
+    assert.equal(summary.newsCases, 1);
+    assert.equal(summary.practiceLogs, 1);
+    assert.deepEqual(summary.nextRecommended, {
+      action: 'continue',
+      concept: 'Tiền tệ',
+      phase: 'GĐ1 - Tiền tệ và Kinh tế cơ bản',
+      domain: 'Tiền tệ và Hệ thống Tiền tệ',
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('summarizeProgress recommends first pending concept in phase order when nothing is in learning', () => {
+  const dir = createTempPagesDir({
+    'Kinh tế Vi mô.md': [
+      'type:: hub',
+      'phase:: [[GĐ1 - Tiền tệ và Kinh tế cơ bản]]',
+      '',
+      '- ## 🧩 Danh sách khái niệm chờ học',
+      '\t- Cung và Cầu *(Supply and Demand)*',
+    ].join('\n'),
+    'Tài chính Cá nhân.md': [
+      'type:: hub',
+      'phase:: [[GĐ2 - Tài chính cá nhân và Kế toán cơ bản]]',
+      '',
+      '- ## 🧩 Danh sách khái niệm chờ học',
+      '\t- Quản lý Thu chi *(Budgeting)*',
+    ].join('\n'),
+  });
+
+  try {
+    const summary = summarizeProgress(dir);
+    assert.deepEqual(summary.nextRecommended, {
+      action: 'start',
+      concept: 'Cung và Cầu',
+      phase: 'GĐ1 - Tiền tệ và Kinh tế cơ bản',
+      domain: 'Kinh tế Vi mô',
+    });
+    const text = formatProgressSummary(summary);
+    assert.match(text, /KTTC Progress/);
+    assert.match(text, /Cung và Cầu/);
+    assert.match(text, /GĐ1/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

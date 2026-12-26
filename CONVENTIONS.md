@@ -134,8 +134,9 @@
 
 ## 8. Quy tắc Kỹ thuật & Bảo mật cho Agent
 
-- **Thao tác Graph qua helper chuẩn:** Luôn dùng `node scripts/logseq-api.mjs` (`ping`, `get-page`, `ensure-page`, `append-block`, `query`) thay vì gửi lệnh HTTP rời rạc.
+- **Thao tác Graph qua helper chuẩn:** Luôn dùng `node scripts/logseq-api.mjs` (`progress`, `ping`, `get-page`, `ensure-page`, `append-block`, `query`) thay vì gửi lệnh HTTP rời rạc.
+- **Theo dõi tiến độ xuyên phiên học:** Dùng `PROGRESS.md` (rolling snapshot < 40 dòng) kết hợp `node scripts/logseq-api.mjs progress` để bàn giao mạch học giữa các session độc lập, tránh phình context.
 - **Graph Guard bắt buộc:** Mọi thao tác ghi chỉ được phép thực thi khi Logseq Desktop đang mở đúng graph `KTTC`.
 - **Bảo mật tuyệt đối `.env`:** Không bao giờ in `LOGSEQ_API_TOKEN`, không lưu token vào `pages/`, `docs/`, `scripts/`, bộ nhớ dài hạn hay Git commit.
 - **Cập nhật quy tắc có kiểm soát:** Nếu muốn thay đổi quy ước property, cấu trúc tầng hay template, cập nhật `CONVENTIONS.md` (và tóm tắt tại `[[KTTC - Quy ước Graph]]`) trước khi áp dụng cho các trang mới.
-- **Ẩn file kỹ thuật khỏi Logseq:** Mọi file/thư mục `.md` không thuộc kho tri thức (như `/docs`, `/scripts`, `/AGENTS.md`, `/CONVENTIONS.md`, `/lo-trinh.md`, `/README.md`) phải được khai báo trong `:hidden` của `logseq/config.edn` để Logseq không quét vào graph.
+- **Ẩn file kỹ thuật khỏi Logseq:** Mọi file/thư mục `.md` không thuộc kho tri thức (như `/docs`, `/scripts`, `/AGENTS.md`, `/CONVENTIONS.md`, `/PROGRESS.md`, `/lo-trinh.md`, `/README.md`) phải được khai báo trong `:hidden` của `logseq/config.edn` để Logseq không quét vào graph.
